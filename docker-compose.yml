@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: dewasadb
+      POSTGRES_USER: dewasaclub
+      POSTGRES_PASSWORD: password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    ports:
+      - '5432:5432'
+
+  backend:
+    build: ./backend
+    environment:
+      - PORT=3000
+      - JWT_SECRET=devsecret
+      - STRIPE_SECRET=${STRIPE_SECRET:-sk_test_PLACEHOLDER}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+      - DATABASE_URL=postgres://dewasaclub:password@db:5432/dewasadb
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '5173:80'
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

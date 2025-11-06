@@ -1,0 +1,12 @@
+# render.yaml (example)
+services:
+  - type: web
+    name: dewasaclub-backend
+    env: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile
+  - type: web
+    name: dewasaclub-frontend
+    env: docker
+    plan: free
+    dockerfilePath: frontend/Dockerfile
